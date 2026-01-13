@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DSA & SD Library</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            padding: 30px;
+        }
+
+        .category-section {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 25px;
+            border: 2px solid #e9ecef;
+        }
+
+        .category-section h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .branch-selector {
+            margin-bottom: 20px;
+        }
+
+        .branch-selector select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            font-size: 1em;
+            background: white;
+            cursor: pointer;
+        }
+
+        .branch-actions {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #218838;
+        }
+
+        .file-list {
+            list-style: none;
+            margin-top: 15px;
+        }
+
+        .file-item {
+            background: white;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            border: 1px solid #dee2e6;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .file-item:hover {
+            border-color: #667eea;
+            transform: translateX(5px);
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.2);
+        }
+
+        .file-item-name {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .file-actions {
+            display: flex;
+            gap: 5px;
+        }
+
+        .btn-small {
+            padding: 5px 10px;
+            font-size: 0.85em;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            overflow: auto;
+        }
+
+        .modal-content {
+            background: white;
+            margin: 5% auto;
+            padding: 30px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 700px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-header h3 {
+            color: #667eea;
+            font-size: 1.8em;
+        }
+
+        .close {
+            color: #aaa;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .close:hover {
+            color: #000;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            font-size: 1em;
+            font-family: inherit;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-group textarea {
+            min-height: 150px;
+            resize: vertical;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #6c757d;
+        }
+
+        .empty-state p {
+            font-size: 1.1em;
+            margin-top: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📚 DSA & SD Library</h1>
+            <p>Your personal repository for Data Structures, Algorithms, and System Design questions</p>
+        </div>
+
+        <div class="main-content">
+            <!-- DSA Section -->
+            <div class="category-section">
+                <h2>🔢 Data Structures & Algorithms</h2>
+                <div class="branch-selector">
+                    <select id="dsaBranchSelect" onchange="loadFiles('dsa', this.value)">
+                        <option value="">Select a branch...</option>
+                    </select>
+                </div>
+                <div class="branch-actions">
+                    <input type="text" id="newDsaBranch" placeholder="New branch name" style="flex: 1; padding: 10px; border: 2px solid #667eea; border-radius: 8px;">
+                    <button class="btn btn-primary" onclick="createBranch('dsa', 'newDsaBranch')">Create Branch</button>
+                </div>
+                <button class="btn btn-danger" onclick="deleteBranch('dsa', 'dsaBranchSelect')" style="width: 100%; margin-bottom: 15px;">Delete Current Branch</button>
+                <button class="btn btn-success" onclick="showNewFileModal('dsa')" style="width: 100%;">+ New Question File</button>
+                <ul class="file-list" id="dsaFileList">
+                    <li class="empty-state">
+                        <p>Select a branch to view files</p>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- SD Section -->
+            <div class="category-section">
+                <h2>🏗️ System Design</h2>
+                <div class="branch-selector">
+                    <select id="sdBranchSelect" onchange="loadFiles('sd', this.value)">
+                        <option value="">Select a branch...</option>
+                    </select>
+                </div>
+                <div class="branch-actions">
+                    <input type="text" id="newSdBranch" placeholder="New branch name" style="flex: 1; padding: 10px; border: 2px solid #667eea; border-radius: 8px;">
+                    <button class="btn btn-primary" onclick="createBranch('sd', 'newSdBranch')">Create Branch</button>
+                </div>
+                <button class="btn btn-danger" onclick="deleteBranch('sd', 'sdBranchSelect')" style="width: 100%; margin-bottom: 15px;">Delete Current Branch</button>
+                <button class="btn btn-success" onclick="showNewFileModal('sd')" style="width: 100%;">+ New Question File</button>
+                <ul class="file-list" id="sdFileList">
+                    <li class="empty-state">
+                        <p>Select a branch to view files</p>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- File Modal -->
+    <div id="fileModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">New Question File</h3>
+                <span class="close" onclick="closeModal()">&times;</span>
+            </div>
+            <form id="fileForm" onsubmit="saveFile(event)">
+                <input type="hidden" id="fileCategory">
+                <input type="hidden" id="fileBranch">
+                <input type="hidden" id="fileName">
+                
+                <div class="form-group">
+                    <label>File Name:</label>
+                    <input type="text" id="fileFileName" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>Question Link:</label>
+                    <input type="url" id="fileQuestionLink" placeholder="https://leetcode.com/...">
+                </div>
+                
+                <div class="form-group">
+                    <label>Solution Link:</label>
+                    <input type="url" id="fileSolutionLink" placeholder="https://github.com/...">
+                </div>
+                
+                <div class="form-group">
+                    <label>Notes:</label>
+                    <textarea id="fileNotes" placeholder="Write your notes, approach, time complexity, etc..."></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label>Content (Additional details):</label>
+                    <textarea id="fileContent" placeholder="Any additional content, code snippets, etc..."></textarea>
+                </div>
+                
+                <div style="display: flex; gap: 10px;">
+                    <button type="submit" class="btn btn-primary" style="flex: 1;">Save</button>
+                    <button type="button" class="btn btn-danger" onclick="closeModal()" style="flex: 1;">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = '/api';
+
+        // Load branches on page load
+        window.onload = function() {
+            loadBranches('dsa', 'dsaBranchSelect');
+            loadBranches('sd', 'sdBranchSelect');
+        };
+
+        async function loadBranches(category, selectId) {
+            try {
+                const response = await fetch(`${API_BASE}/branches/${category}`);
+                const branches = await response.json();
+                const select = document.getElementById(selectId);
+                select.innerHTML = '<option value="">Select a branch...</option>';
+                branches.forEach(branch => {
+                    const option = document.createElement('option');
+                    option.value = branch;
+                    option.textContent = branch;
+                    select.appendChild(option);
+                });
+            } catch (error) {
+                console.error('Error loading branches:', error);
+            }
+        }
+
+        async function loadFiles(category, branch) {
+            if (!branch) {
+                const listId = category === 'dsa' ? 'dsaFileList' : 'sdFileList';
+                document.getElementById(listId).innerHTML = '<li class="empty-state"><p>Select a branch to view files</p></li>';
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/files/${category}/${branch}`);
+                const files = await response.json();
+                const listId = category === 'dsa' ? 'dsaFileList' : 'sdFileList';
+                const fileList = document.getElementById(listId);
+
+                if (files.length === 0) {
+                    fileList.innerHTML = '<li class="empty-state"><p>No files in this branch</p></li>';
+                    return;
+                }
+
+                fileList.innerHTML = files.map(file => `
+                    <li class="file-item">
+                        <span class="file-item-name" onclick="openFile('${category}', '${branch}', '${file}')">${file}</span>
+                        <div class="file-actions">
+                            <button class="btn btn-primary btn-small" onclick="openFile('${category}', '${branch}', '${file}')">Edit</button>
+                            <button class="btn btn-danger btn-small" onclick="deleteFile('${category}', '${branch}', '${file}')">Delete</button>
+                        </div>
+                    </li>
+                `).join('');
+            } catch (error) {
+                console.error('Error loading files:', error);
+            }
+        }
+
+        async function createBranch(category, inputId) {
+            const input = document.getElementById(inputId);
+            const branchName = input.value.trim();
+            
+            if (!branchName) {
+                alert('Please enter a branch name');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/branches/${category}/${branchName}`, {
+                    method: 'POST'
+                });
+
+                if (response.ok) {
+                    input.value = '';
+                    const selectId = category === 'dsa' ? 'dsaBranchSelect' : 'sdBranchSelect';
+                    await loadBranches(category, selectId);
+                    alert('Branch created successfully!');
+                } else {
+                    alert('Failed to create branch');
+                }
+            } catch (error) {
+                console.error('Error creating branch:', error);
+                alert('Error creating branch');
+            }
+        }
+
+        async function deleteBranch(category, selectId) {
+            const select = document.getElementById(selectId);
+            const branchName = select.value;
+
+            if (!branchName) {
+                alert('Please select a branch to delete');
+                return;
+            }
+
+            if (!confirm(`Are you sure you want to delete branch "${branchName}"?`)) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/branches/${category}/${branchName}`, {
+                    method: 'DELETE'
+                });
+
+                if (response.ok) {
+                    await loadBranches(category, selectId);
+                    const listId = category === 'dsa' ? 'dsaFileList' : 'sdFileList';
+                    document.getElementById(listId).innerHTML = '<li class="empty-state"><p>Select a branch to view files</p></li>';
+                    alert('Branch deleted successfully!');
+                } else {
+                    alert('Failed to delete branch');
+                }
+            } catch (error) {
+                console.error('Error deleting branch:', error);
+                alert('Error deleting branch');
+            }
+        }
+
+        function showNewFileModal(category) {
+            const selectId = category === 'dsa' ? 'dsaBranchSelect' : 'sdBranchSelect';
+            const select = document.getElementById(selectId);
+            const branch = select.value;
+
+            if (!branch) {
+                alert('Please select a branch first');
+                return;
+            }
+
+            document.getElementById('fileCategory').value = category;
+            document.getElementById('fileBranch').value = branch;
+            document.getElementById('fileName').value = '';
+            document.getElementById('fileFileName').value = '';
+            document.getElementById('fileQuestionLink').value = '';
+            document.getElementById('fileSolutionLink').value = '';
+            document.getElementById('fileNotes').value = '';
+            document.getElementById('fileContent').value = '';
+            document.getElementById('modalTitle').textContent = 'New Question File';
+            document.getElementById('fileModal').style.display = 'block';
+        }
+
+        async function openFile(category, branch, fileName) {
+            try {
+                const response = await fetch(`${API_BASE}/files/${category}/${branch}/${fileName}`);
+                const file = await response.json();
+
+                document.getElementById('fileCategory').value = category;
+                document.getElementById('fileBranch').value = branch;
+                document.getElementById('fileName').value = fileName;
+                document.getElementById('fileFileName').value = file.name;
+                document.getElementById('fileQuestionLink').value = file.questionLink || '';
+                document.getElementById('fileSolutionLink').value = file.solutionLink || '';
+                document.getElementById('fileNotes').value = file.notes || '';
+                document.getElementById('fileContent').value = file.content || '';
+                document.getElementById('modalTitle').textContent = 'Edit Question File';
+                document.getElementById('fileModal').style.display = 'block';
+            } catch (error) {
+                console.error('Error opening file:', error);
+                alert('Error loading file');
+            }
+        }
+
+        async function saveFile(event) {
+            event.preventDefault();
+
+            const category = document.getElementById('fileCategory').value;
+            const branch = document.getElementById('fileBranch').value;
+            const oldFileName = document.getElementById('fileName').value;
+            const newFileName = document.getElementById('fileFileName').value.trim();
+
+            if (!newFileName) {
+                alert('Please enter a file name');
+                return;
+            }
+
+            const fileData = {
+                name: newFileName,
+                branch: branch,
+                category: category,
+                questionLink: document.getElementById('fileQuestionLink').value,
+                solutionLink: document.getElementById('fileSolutionLink').value,
+                notes: document.getElementById('fileNotes').value,
+                content: document.getElementById('fileContent').value
+            };
+
+            try {
+                const url = oldFileName ? `${API_BASE}/files` : `${API_BASE}/files`;
+                const method = oldFileName ? 'PUT' : 'POST';
+
+                const response = await fetch(url, {
+                    method: method,
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(fileData)
+                });
+
+                if (response.ok) {
+                    closeModal();
+                    await loadFiles(category, branch);
+                    alert('File saved successfully!');
+                } else {
+                    alert('Failed to save file');
+                }
+            } catch (error) {
+                console.error('Error saving file:', error);
+                alert('Error saving file');
+            }
+        }
+
+        async function deleteFile(category, branch, fileName) {
+            if (!confirm(`Are you sure you want to delete "${fileName}"?`)) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/files/${category}/${branch}/${fileName}`, {
+                    method: 'DELETE'
+                });
+
+                if (response.ok) {
+                    await loadFiles(category, branch);
+                    alert('File deleted successfully!');
+                } else {
+                    alert('Failed to delete file');
+                }
+            } catch (error) {
+                console.error('Error deleting file:', error);
+                alert('Error deleting file');
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('fileModal').style.display = 'none';
+        }
+
+        window.onclick = function(event) {
+            const modal = document.getElementById('fileModal');
+            if (event.target === modal) {
+                closeModal();
+            }
+        }
+    </script>
+</body>
+</html>
