@@ -1,0 +1,205 @@
+﻿<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Knowledge Library</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📚 Knowledge Library</h1>
+            <div id="headerActions"></div>
+        </div>
+
+        <div class="breadcrumb" id="breadcrumb" style="display: none;">
+            <span class="breadcrumb-item" onclick="showTopics()">Topics</span>
+        </div>
+
+        <div class="content-area">
+            <!-- Topics View -->
+            <div id="topicsView" class="view active">
+                <h2 class="page-title">Topics</h2>
+                <p class="page-subtitle">Select a topic to view its branches</p>
+                <div class="grid" id="topicsGrid">
+                    <div class="card create-card" onclick="showCreateTopicModal()">
+                        <div class="create-icon">+</div>
+                        <div class="create-text">Create New Topic</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Branches View -->
+            <div id="branchesView" class="view">
+                <h2 class="page-title" id="branchesTitle">Branches</h2>
+                <p class="page-subtitle" id="branchesSubtitle">Select a branch to view files</p>
+                <div class="grid" id="branchesGrid">
+                </div>
+            </div>
+
+            <!-- Files View -->
+            <div id="filesView" class="view">
+                <h2 class="page-title" id="filesTitle">Files</h2>
+                <p class="page-subtitle" id="filesSubtitle">Select a file to view or create a new one</p>
+                <div class="grid" id="filesGrid">
+                </div>
+            </div>
+
+            <!-- Article View -->
+            <div id="articleView" class="view">
+                <div id="articleHeader" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <div>
+                        <h2 class="page-title" id="articleTitle"></h2>
+                        <p class="page-subtitle" id="articleMeta"></p>
+                    </div>
+                    <div>
+                        <button class="btn btn-primary" onclick="editCurrentFile()" style="margin-right: 10px;">Edit</button>
+                        <button class="btn btn-danger" onclick="goBackToFiles()">Back</button>
+                    </div>
+                </div>
+                <div id="articleContent" class="article-content"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create Topic Modal -->
+    <div id="createTopicModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Create New Topic</h3>
+                <span class="close" onclick="closeModal('createTopicModal')">&times;</span>
+            </div>
+            <form onsubmit="createTopic(event)">
+                <div class="form-group">
+                    <label>Topic Name:</label>
+                    <input type="text" id="topicName" required placeholder="e.g., DSA, System Design, Machine Learning">
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary btn-block">Create</button>
+                    <button type="button" class="btn btn-danger btn-block" onclick="closeModal('createTopicModal')">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Create Branch Modal -->
+    <div id="createBranchModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Create New Branch</h3>
+                <span class="close" onclick="closeModal('createBranchModal')">&times;</span>
+            </div>
+            <form onsubmit="createBranch(event)">
+                <div class="form-group">
+                    <label>Branch Name:</label>
+                    <input type="text" id="branchName" required placeholder="e.g., arrays, trees, dynamic-programming">
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary btn-block">Create</button>
+                    <button type="button" class="btn btn-danger btn-block" onclick="closeModal('createBranchModal')">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- File Modal -->
+    <div id="fileModal" class="modal">
+        <div class="modal-content" style="max-width: 900px;">
+            <div class="modal-header">
+                <h3 id="modalTitle">New Question File</h3>
+                <span class="close" onclick="closeModal('fileModal')">&times;</span>
+            </div>
+            <form id="fileForm" onsubmit="saveFile(event)">
+                <input type="hidden" id="fileTopic">
+                <input type="hidden" id="fileBranch">
+                <input type="hidden" id="fileName">
+                
+                <!-- File Name (Mandatory) -->
+                <div class="form-group">
+                    <label>File Name <span style="color: red;">*</span>:</label>
+                    <input type="text" id="fileFileName" required>
+                </div>
+                
+                <div class="section-divider">
+                    <div class="section-title">Question Information</div>
+                    
+                    <!-- Question Links -->
+                    <div class="form-group">
+                        <label>Question Links (Optional):</label>
+                        <div id="questionLinksContainer"></div>
+                        <button type="button" class="btn-add" onclick="addQuestionLink()">+ Add Question Link</button>
+                    </div>
+                    
+                    <!-- Question Text -->
+                    <div class="form-group">
+                        <label>Question Text (Optional):</label>
+                        <textarea id="fileQuestionText" placeholder="Write the question here..."></textarea>
+                    </div>
+                </div>
+                
+                <div class="section-divider">
+                    <div class="section-title">Solution Information</div>
+                    
+                    <!-- Solution Links -->
+                    <div class="form-group">
+                        <label>Solution Links (Optional):</label>
+                        <div id="solutionLinksContainer"></div>
+                        <button type="button" class="btn-add" onclick="addSolutionLink()">+ Add Solution Link</button>
+                    </div>
+                    
+                    <!-- Solution Text -->
+                    <div class="form-group">
+                        <label>Your Solution Text (Optional):</label>
+                        <textarea id="fileSolutionText" placeholder="Write your own solution/answer here..."></textarea>
+                    </div>
+                </div>
+                
+                <div class="section-divider">
+                    <div class="section-title">Answers</div>
+                    
+                    <!-- Answers -->
+                    <div class="form-group">
+                        <label>Answers (Optional):</label>
+                        <div id="answersContainer"></div>
+                        <button type="button" class="btn-add" onclick="addAnswer()">+ Add Answer</button>
+                    </div>
+                </div>
+                
+                <div class="section-divider">
+                    <div class="section-title">Attachments</div>
+                    
+                    <!-- Attachments -->
+                    <div class="form-group">
+                        <label>Attachments (Optional):</label>
+                        <div id="attachmentsContainer"></div>
+                        <button type="button" class="btn-add" onclick="addAttachment()">+ Add Attachment</button>
+                    </div>
+                </div>
+                
+                <div class="section-divider">
+                    <div class="section-title">Tags</div>
+                    
+                    <!-- Tags -->
+                    <div class="form-group">
+                        <label>Tags (Optional):</label>
+                        <div id="tagsContainer" style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px;"></div>
+                        <div style="display: flex; gap: 10px;">
+                            <input type="text" id="tagInput" list="tagSuggestions" placeholder="Type or select a tag..." style="flex: 1; padding: 10px; border: 2px solid #dee2e6; border-radius: 6px;">
+                            <datalist id="tagSuggestions"></datalist>
+                            <button type="button" class="btn-add" onclick="addTag()" style="margin: 0;">+ Add Tag</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary btn-block">Save</button>
+                    <button type="button" class="btn btn-danger btn-block" onclick="closeModal('fileModal')">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script th:src="@{/js/app.js}"></script>
+</body>
+</html>

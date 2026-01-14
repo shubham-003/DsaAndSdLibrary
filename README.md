@@ -1,18 +1,23 @@
-# DSA & SD Library
+# Knowledge Library
 
-A personal web application to manage and track your Data Structures & Algorithms (DSA) and System Design (SD) questions, notes, and solutions.
+> 📖 **For detailed development history, rationale, and technical decisions, see [DEVELOPMENT_LOG.md](./DEVELOPMENT_LOG.md)**  
+> 🏗️ **For system design, architecture patterns, and SOLID principles, see [SYSTEM_DESIGN_LOG.md](./SYSTEM_DESIGN_LOG.md)**
+
+A personal web application to manage and track your study materials, questions, notes, and solutions across any topics you choose.
 
 ## Features
 
-- 📁 **Branch Management**: Create and manage branches for organizing questions (e.g., "dsa", "arrays", "dynamic-programming")
+- 📁 **Dynamic Topics**: Create unlimited topics (e.g., DSA, System Design, Machine Learning, etc.)
+- 🌿 **Branch Management**: Organize content within topics using branches (e.g., "arrays", "trees", "dynamic-programming")
 - 📝 **Question Files**: Create files for each question with:
   - Question links (LeetCode, HackerRank, etc.)
   - Solution links (GitHub, personal notes, etc.)
   - Personal notes and approaches
   - Additional content and code snippets
-- 🔍 **Easy Navigation**: Browse questions by category (DSA or SD) and branch
+- 🎨 **Thumbnail Navigation**: Beautiful card-based interface for easy browsing
+- 🔍 **Hierarchical Structure**: Navigate through Topics → Branches → Files
 - 💾 **Local Storage**: All data is stored locally in JSON files
-- 🎨 **Modern UI**: Clean and intuitive web interface
+- 🎯 **Modern UI**: Clean and intuitive web interface with smooth navigation
 
 ## Prerequisites
 
@@ -22,44 +27,22 @@ A personal web application to manage and track your Data Structures & Algorithms
 
 ## Setup Instructions
 
-### 1. Clone or Navigate to the Repository
-
-If you haven't already, navigate to the project directory:
+### 1. Navigate to the Project Directory
 
 ```bash
 cd DsaAndSdLibrary
 ```
 
-### 2. Connect to Git (if not already connected)
-
-If you want to connect this repository to a remote Git repository:
-
-```bash
-# Add your remote repository
-git remote add origin <your-repository-url>
-
-# Or if you want to create a new repository on GitHub/GitLab first:
-# 1. Create a new repository on your Git hosting service
-# 2. Then run: git remote add origin <your-repository-url>
-```
-
-### 3. Build the Project
+### 2. Build the Project
 
 ```bash
 mvn clean install
 ```
 
-### 4. Run the Application
+### 3. Run the Application
 
 ```bash
 mvn spring-boot:run
-```
-
-Or if you prefer to run the JAR file:
-
-```bash
-mvn package
-java -jar target/dsa-sd-library-1.0.0.jar
 ```
 
 The application will start on `http://localhost:8080`
@@ -70,23 +53,26 @@ The application will start on `http://localhost:8080`
 
 1. Open your web browser
 2. Navigate to `http://localhost:8080`
-3. You'll see two sections: **Data Structures & Algorithms** and **System Design**
+3. You'll see the **Topics** page with a "Create New Topic" card
+
+### Creating a Topic
+
+1. Click the "+ Create New Topic" card
+2. Enter a topic name (e.g., "DSA", "System Design", "Machine Learning")
+3. Click "Create"
+4. The new topic will appear as a card on the topics page
 
 ### Creating a Branch
 
-1. In the category section (DSA or SD), enter a branch name in the input field
-2. Click "Create Branch"
-3. Examples of branch names:
-   - `arrays`
-   - `dynamic-programming`
-   - `trees`
-   - `distributed-systems`
-   - `database-design`
+1. Click on a topic card to view its branches
+2. Click the "+ Create New Branch" card
+3. Enter a branch name (e.g., "arrays", "trees", "dynamic-programming")
+4. Click "Create"
 
 ### Creating a Question File
 
-1. Select a branch from the dropdown
-2. Click "+ New Question File"
+1. Navigate to: Topics → Select Topic → Select Branch
+2. Click the "+ Create New File" card
 3. Fill in the form:
    - **File Name**: Name of the question (e.g., "maxSum array", "Two Sum")
    - **Question Link**: URL to the question (e.g., LeetCode link)
@@ -95,19 +81,18 @@ The application will start on `http://localhost:8080`
    - **Content**: Additional details, code snippets, etc.
 4. Click "Save"
 
-### Editing a Question File
+### Navigation
 
-1. Select the branch containing the file
-2. Click on the file name or click "Edit"
+- **Breadcrumb Navigation**: Use the breadcrumb at the top to quickly navigate back to Topics or Branches
+- **Card Click**: Click on any card to navigate deeper into the hierarchy
+- **Delete**: Click the "Delete" button on any card to remove it (with confirmation)
+
+### Editing Files
+
+1. Navigate to the file you want to edit
+2. Click on the file card or click "Edit"
 3. Modify the information
 4. Click "Save"
-
-### Deleting a File or Branch
-
-- **Delete File**: Click "Delete" next to the file name
-- **Delete Branch**: Select the branch and click "Delete Current Branch"
-
-⚠️ **Warning**: Deleting a branch will delete all files in that branch!
 
 ## Project Structure
 
@@ -130,10 +115,7 @@ DsaAndSdLibrary/
 │           │   └── index.html
 │           └── application.properties
 ├── data/                    # Created automatically (stores your files)
-│   ├── dsa/
-│   │   └── [branch-name]/
-│   │       └── [file-name].json
-│   └── sd/
+│   └── [topic-name]/
 │       └── [branch-name]/
 │           └── [file-name].json
 ├── pom.xml
@@ -142,24 +124,29 @@ DsaAndSdLibrary/
 
 ## Data Storage
 
-All question files are stored as JSON files in the `data/` directory:
-- `data/dsa/[branch]/[filename].json` - DSA questions
-- `data/sd/[branch]/[filename].json` - System Design questions
+All files are stored as JSON files in the `data/` directory:
+- `data/[topic]/[branch]/[filename].json` - Question files
 
 The `data/` directory is excluded from Git by default (see `.gitignore`). If you want to version control your questions, you can remove `data/` from `.gitignore`.
 
 ## API Endpoints
 
-The application provides REST API endpoints:
+### Topics
+- `GET /api/topics` - Get all topics
+- `POST /api/topics/{topicName}` - Create a new topic
+- `DELETE /api/topics/{topicName}` - Delete a topic
 
-- `GET /api/branches/{category}` - Get all branches for a category
-- `POST /api/branches/{category}/{branchName}` - Create a new branch
-- `DELETE /api/branches/{category}/{branchName}` - Delete a branch
-- `GET /api/files/{category}/{branch}` - Get all files in a branch
-- `GET /api/files/{category}/{branch}/{fileName}` - Get a specific file
+### Branches
+- `GET /api/branches/{topic}` - Get all branches for a topic
+- `POST /api/branches/{topic}/{branchName}` - Create a new branch
+- `DELETE /api/branches/{topic}/{branchName}` - Delete a branch
+
+### Files
+- `GET /api/files/{topic}/{branch}` - Get all files in a branch
+- `GET /api/files/{topic}/{branch}/{fileName}` - Get a specific file
 - `POST /api/files` - Create a new file
 - `PUT /api/files` - Update an existing file
-- `DELETE /api/files/{category}/{branch}/{fileName}` - Delete a file
+- `DELETE /api/files/{topic}/{branch}/{fileName}` - Delete a file
 
 ## Customization
 
@@ -178,6 +165,12 @@ Modify `BASE_DIR` in `FileService.java`:
 ```java
 private static final String BASE_DIR = "data";
 ```
+
+## Migration from Old Version
+
+If you have existing data from the old version (with hardcoded "dsa" and "sd" categories):
+- Your existing `data/dsa/` and `data/sd/` folders will automatically appear as topics
+- No migration needed - the structure is compatible!
 
 ## Troubleshooting
 
@@ -204,12 +197,13 @@ If Maven is not installed, download it from [maven.apache.org](https://maven.apa
 ## Future Enhancements
 
 Potential features you might want to add:
-- Search functionality
+- Search functionality across all topics
 - Tags and categories
 - Export to PDF/Markdown
 - Code syntax highlighting
 - Dark mode
 - Statistics and progress tracking
+- Import/Export functionality
 
 ## License
 
@@ -221,4 +215,4 @@ This is a personal library project. Feel free to fork and customize for your own
 
 ---
 
-Happy coding! 🚀
+Happy learning! 🚀

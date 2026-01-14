@@ -1,143 +1,84 @@
 package com.dsa.library.service;
 
 import com.dsa.library.model.QuestionFile;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import com.dsa.library.repository.FileRepository;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.io.File;
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Stream;
 
+/**
+ * Service Layer: Business logic and orchestration
+ * Follows Service Layer Pattern and Dependency Inversion Principle (SOLID)
+ * Delegates data access to Repository layer
+ * Single Responsibility: Business logic for file operations
+ */
 @Service
 public class FileService {
-    private static final String BASE_DIR = "data";
-    private final ObjectMapper objectMapper = new ObjectMapper();
+    
+    private final FileRepository fileRepository;
 
-    public FileService() {
-        initializeDirectories();
+    @Autowired
+    public FileService(FileRepository fileRepository) {
+        this.fileRepository = fileRepository;
     }
 
-    private void initializeDirectories() {
-        try {
-            Files.createDirectories(Paths.get(BASE_DIR, "dsa"));
-            Files.createDirectories(Paths.get(BASE_DIR, "sd"));
-        } catch (IOException e) {
-            throw new RuntimeException("Failed to initialize directories", e);
-        }
+    // Topic management
+    public List<String> getTopics() {
+        return fileRepository.findAllTopics();
     }
 
-    public List<String> getBranches(String category) {
-        List<String> branches = new ArrayList<>();
-        Path categoryPath = Paths.get(BASE_DIR, category);
-        
-        if (Files.exists(categoryPath)) {
-            try (Stream<Path> paths = Files.list(categoryPath)) {
-                paths.filter(Files::isDirectory)
-                     .forEach(path -> branches.add(path.getFileName().toString()));
-            } catch (IOException e) {
-                throw new RuntimeException("Failed to list branches", e);
-            }
-        }
-        return branches;
+    public void createTopic(String topicName) {
+        fileRepository.createTopic(topicName);
     }
 
-    public List<String> getFiles(String category, String branch) {
-        List<String> files = new ArrayList<>();
-        Path branchPath = Paths.get(BASE_DIR, category, branch);
-        
-        if (Files.exists(branchPath)) {
-            try (Stream<Path> paths = Files.list(branchPath)) {
-                paths.filter(Files::isRegularFile)
-                     .filter(path -> path.toString().endsWith(".json"))
-                     .forEach(path -> {
-                         String fileName = path.getFileName().toString();
-                         files.add(fileName.substring(0, fileName.length() - 5)); // Remove .json
-                     });
-            } catch (IOException e) {
-                throw new RuntimeException("Failed to list files", e);
-            }
-        }
-        return files;
+    public void deleteTopic(String topicName) {
+        fileRepository.deleteTopic(topicName);
     }
 
-    public QuestionFile getFile(String category, String branch, String fileName) {
-        Path filePath = Paths.get(BASE_DIR, category, branch, fileName + ".json");
-        
-        if (!Files.exists(filePath)) {
-            return null;
-        }
+    // Branch management
+    public List<String> getBranches(String topic) {
+        return fileRepository.findBranchesByTopic(topic);
+    }
 
-        try {
-            String content = Files.readString(filePath);
-            return objectMapper.readValue(content, QuestionFile.class);
-        } catch (IOException e) {
-            throw new RuntimeException("Failed to read file", e);
-        }
+    public void createBranch(String topic, String branchName) {
+        fileRepository.createBranch(topic, branchName);
+    }
+
+    public void deleteBranch(String topic, String branchName) {
+        fileRepository.deleteBranch(topic, branchName);
+    }
+
+    // File management
+    public List<String> getFiles(String topic, String branch) {
+        return fileRepository.findFilesByTopicAndBranch(topic, branch);
+    }
+
+    public QuestionFile getFile(String topic, String branch, String fileName) {
+        return fileRepository.findFile(topic, branch, fileName);
     }
 
     public void saveFile(QuestionFile questionFile) {
-        try {
-            Path branchPath = Paths.get(BASE_DIR, questionFile.getCategory(), questionFile.getBranch());
-            Files.createDirectories(branchPath);
-            
-            Path filePath = branchPath.resolve(questionFile.getName() + ".json");
-            
-            if (!Files.exists(filePath)) {
-                questionFile.setCreatedAt(LocalDateTime.now());
-            }
-            questionFile.setUpdatedAt(LocalDateTime.now());
-            
-            String json = objectMapper.writerWithDefaultPrettyPrinter()
-                                      .writeValueAsString(questionFile);
-            Files.writeString(filePath, json);
-        } catch (IOException e) {
-            throw new RuntimeException("Failed to save file", e);
+        // Business logic: Validate before saving
+        if (questionFile.getName() == null || questionFile.getName().trim().isEmpty()) {
+            throw new IllegalArgumentException("File name cannot be empty");
         }
-    }
-
-    public void deleteFile(String category, String branch, String fileName) {
-        Path filePath = Paths.get(BASE_DIR, category, branch, fileName + ".json");
+        if (questionFile.getBranch() == null || questionFile.getBranch().trim().isEmpty()) {
+            throw new IllegalArgumentException("Branch cannot be empty");
+        }
+        if (questionFile.getTopic() == null || questionFile.getTopic().trim().isEmpty()) {
+            throw new IllegalArgumentException("Topic cannot be empty");
+        }
         
-        try {
-            if (Files.exists(filePath)) {
-                Files.delete(filePath);
-            }
-        } catch (IOException e) {
-            throw new RuntimeException("Failed to delete file", e);
-        }
+        fileRepository.saveFile(questionFile);
     }
 
-    public void createBranch(String category, String branchName) {
-        Path branchPath = Paths.get(BASE_DIR, category, branchName);
-        try {
-            Files.createDirectories(branchPath);
-        } catch (IOException e) {
-            throw new RuntimeException("Failed to create branch", e);
-        }
+    public void deleteFile(String topic, String branch, String fileName) {
+        fileRepository.deleteFile(topic, branch, fileName);
     }
 
-    public void deleteBranch(String category, String branchName) {
-        Path branchPath = Paths.get(BASE_DIR, category, branchName);
-        try {
-            if (Files.exists(branchPath)) {
-                Files.walk(branchPath)
-                     .sorted((a, b) -> b.compareTo(a))
-                     .forEach(path -> {
-                         try {
-                             Files.delete(path);
-                         } catch (IOException e) {
-                             throw new RuntimeException("Failed to delete branch", e);
-                         }
-                     });
-            }
-        } catch (IOException e) {
-            throw new RuntimeException("Failed to delete branch", e);
-        }
+    // Tag management
+    public List<String> getAllTags() {
+        return fileRepository.findAllTags();
     }
 }
